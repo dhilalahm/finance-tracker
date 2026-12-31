@@ -8,19 +8,19 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 import java.sql.SQLException;
 
-abstract class DatabaseTest {
+public abstract class DatabaseTest {
 
     @TempDir
-    Path folder;
+    protected Path folder;
 
     @BeforeEach
-    void createTestDatabase() throws SQLException {
+    protected void createTestDatabase() throws SQLException {
         System.setProperty("finance.db", folder.resolve("test.db").toString());
         Database.initialize();
     }
 
     @AfterEach
-    void stopUsingTestDatabase() {
+    protected void stopUsingTestDatabase() {
         System.clearProperty("finance.db");
     }
 }
