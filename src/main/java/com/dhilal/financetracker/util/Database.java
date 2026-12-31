@@ -2,6 +2,7 @@ package com.dhilal.financetracker.util;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -36,6 +37,16 @@ public final class Database {
             )
             """;
 
+    private static final String INSERT_DEFAULT_CATEGORIES = """
+            INSERT INTO categories (name, type) VALUES
+                ('Salary', 'INCOME'),
+                ('Food', 'EXPENSE'),
+                ('Rent', 'EXPENSE'),
+                ('Transport', 'EXPENSE'),
+                ('Health', 'EXPENSE'),
+                ('Fun', 'EXPENSE')
+            """;
+
     private Database() {
     }
 
@@ -54,6 +65,18 @@ public final class Database {
             statement.execute(CREATE_CATEGORIES);
             statement.execute(CREATE_TRANSACTIONS);
             statement.execute(CREATE_BUDGETS);
+
+            if (isCategoriesEmpty(statement)) {
+                statement.executeUpdate(INSERT_DEFAULT_CATEGORIES);
+            }
+        }
+    }
+
+    private static boolean isCategoriesEmpty(Statement statement) throws SQLException {
+        try (ResultSet result = statement.executeQuery("SELECT COUNT(*) FROM categories")) {
+            result.next();
+            return result.getInt(1) == 0;
         }
     }
 }
+
