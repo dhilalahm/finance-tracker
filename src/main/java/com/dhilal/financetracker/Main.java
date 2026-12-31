@@ -1,28 +1,29 @@
 package com.dhilal.financetracker;
 
-import com.dhilal.financetracker.dao.SqliteTransactionDao;
-import com.dhilal.financetracker.dao.TransactionDao;
-import com.dhilal.financetracker.model.Transaction;
+import com.dhilal.financetracker.dao.BudgetDao;
+import com.dhilal.financetracker.dao.SqliteBudgetDao;
+import com.dhilal.financetracker.dao.SqliteCategoryDao;
+import com.dhilal.financetracker.model.Budget;
 import com.dhilal.financetracker.util.Database;
 
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.time.YearMonth;
 
 public class Main {
     public static void main(String[] args) throws SQLException {
         Database.initialize();
-        TransactionDao dao = new SqliteTransactionDao();
+        System.out.println("Categories: " + new SqliteCategoryDao().findAll());
 
-        Transaction lunch = dao.add(new Transaction(0, 1250, LocalDate.of(2026, 12, 31), "Lunch", 2));
-        System.out.println("Added:   " + lunch);
+        BudgetDao budgetDao = new SqliteBudgetDao();
+        YearMonth month = YearMonth.of(2026, 12);
 
-        dao.update(new Transaction(lunch.id(), 1500, lunch.date(), "Lunch and coffee", lunch.categoryId()));
-        System.out.println("Updated: " + dao.findById(lunch.id()).orElseThrow());
+        budgetDao.save(new Budget(0, 2, month, 20000));
+        budgetDao.save(new Budget(0, 2, month, 30000));
+        System.out.println("Budgets: " + budgetDao.findByMonth(month));
 
-        System.out.println("In December: " + dao.findByMonth(YearMonth.of(2026, 12)).size());
-
-        dao.delete(lunch.id());
-        System.out.println("Still exists after delete: " + dao.findById(lunch.id()).isPresent());
+        for (Budget budget : budgetDao.findByMonth(month)) {
+            budgetDao.delete(budget.id());
+        }
+        System.out.println("Budgets after delete: " + budgetDao.findByMonth(month).size());
     }
 }
