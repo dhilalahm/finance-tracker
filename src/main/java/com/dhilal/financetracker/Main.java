@@ -1,29 +1,28 @@
 package com.dhilal.financetracker;
 
-import com.dhilal.financetracker.dao.BudgetDao;
-import com.dhilal.financetracker.dao.SqliteBudgetDao;
-import com.dhilal.financetracker.dao.SqliteCategoryDao;
-import com.dhilal.financetracker.model.Budget;
+import com.dhilal.financetracker.ui.MainFrame;
 import com.dhilal.financetracker.util.Database;
+import com.formdev.flatlaf.FlatLightLaf;
 
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import java.sql.SQLException;
-import java.time.YearMonth;
 
 public class Main {
-    public static void main(String[] args) throws SQLException {
-        Database.initialize();
-        System.out.println("Categories: " + new SqliteCategoryDao().findAll());
 
-        BudgetDao budgetDao = new SqliteBudgetDao();
-        YearMonth month = YearMonth.of(2026, 12);
+    public static void main(String[] args) {
+        FlatLightLaf.setup();
+        SwingUtilities.invokeLater(Main::start);
+    }
 
-        budgetDao.save(new Budget(0, 2, month, 20000));
-        budgetDao.save(new Budget(0, 2, month, 30000));
-        System.out.println("Budgets: " + budgetDao.findByMonth(month));
-
-        for (Budget budget : budgetDao.findByMonth(month)) {
-            budgetDao.delete(budget.id());
+    private static void start() {
+        try {
+            Database.initialize();
+            new MainFrame().setVisible(true);
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null,
+                    "Could not open the database: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
-        System.out.println("Budgets after delete: " + budgetDao.findByMonth(month).size());
     }
 }
